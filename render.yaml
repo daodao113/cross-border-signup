@@ -1,0 +1,10 @@
+# Render Blueprint — 自动部署配置
+services:
+  - type: web
+    name: cross-border-signup
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: 3000
