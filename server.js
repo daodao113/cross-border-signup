@@ -13,11 +13,11 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ======== 配置（部署前修改） ========
-const ADMIN_EMAIL = 'admin@example.com';
+const ADMIN_EMAIL = '2671270602@qq.com';
 const ADMIN_PASSWORD = 'admin123';
 const SMTP = {
   host: 'smtp.qq.com', port: 465, secure: true,
-  auth: { user: 'your@qq.com', pass: '授权码' }
+  auth: { user: '2671270602@qq.com', pass: 'beqgmpcsqrgzeaei' }
 };
 
 // ======== 中间件 ========
