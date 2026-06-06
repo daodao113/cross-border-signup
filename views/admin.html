@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>后台管理</title>
+<style>
+:root{--pd:#0F172A;--p:#1E3A8A;--a:#3B82F6;--bg:#F8FAFC;--c:#FFF;--t:#1E293B;--tl:#64748B;--b:#E2E8F0;--r:10px;--s:0 2px 16px rgba(0,0,0,.05)}
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--t);line-height:1.6}
+.topbar{background:var(--pd);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:17px}.topbar button{padding:7px 18px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:8px;cursor:pointer;font-size:13px}
+.topbar button:hover{background:rgba(255,255,255,.1)}
+.container{max-width:1400px;margin:0 auto;padding:20px}
+
+.login-box{max-width:400px;margin:80px auto;padding:40px;background:var(--c);border-radius:12px;box-shadow:var(--s);text-align:center}
+.login-box h2{margin-bottom:20px;color:var(--p)}.login-box input{width:100%;padding:12px;border:1.5px solid var(--b);border-radius:10px;font-size:15px;margin-bottom:14px;text-align:center;outline:none;transition:.2s}.login-box input:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.login-box button{width:100%;padding:12px;background:var(--a);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s}.login-box button:hover{background:var(--p)}
+.err{color:#EF4444;font-size:13px;margin-top:8px;display:none}
+
+.tabs{display:flex;gap:4px;margin-bottom:20px;background:var(--c);border-radius:12px;padding:4px;box-shadow:var(--s)}
+.tab-btn{flex:1;padding:12px;border:none;background:transparent;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;color:var(--tl);transition:.2s}.tab-btn.active{background:var(--a);color:#fff}
+.panel{display:none}.panel.show{display:block}
+
+.info-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.info-bar span{font-size:14px;color:var(--tl)}
+.table-wrap{overflow-x:auto;background:var(--c);border-radius:12px;box-shadow:var(--s)}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:1100px}
+thead{background:var(--pd);color:#fff}th{padding:12px 8px;text-align:left;white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--b);white-space:nowrap}tbody tr:hover{background:#F1F5F9}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600}.badge.y{background:#D1FAE5;color:#065F46}.badge.n{background:#F1F5F9;color:var(--tl)}
+.empty{text-align:center;padding:64px;color:var(--tl)}
+.btn-sm{padding:8px 18px;background:var(--a);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+
+.cms-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.cms-layout{grid-template-columns:1fr}}
+.cms-form{background:var(--c);border-radius:12px;box-shadow:var(--s);padding:14px;max-height:calc(100vh - 180px);overflow-y:auto}
+.acc{margin-bottom:6px;border:1px solid var(--b);border-radius:10px;overflow:hidden}
+.acc-h{padding:11px 16px;background:#F8FAFC;font-size:13px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;user-select:none;transition:.2s}
+.acc-h:hover{background:#EEF2FF}.acc-h .arr{transition:.2s;font-size:11px}
+.acc.open .acc-h .arr{transform:rotate(180deg)}
+.acc-b{display:none;padding:14px}.acc.open .acc-b{display:block}
+.cms-field{margin-bottom:10px}.cms-field label{display:block;font-size:11px;font-weight:600;color:var(--tl);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+.cms-field input,.cms-field textarea{width:100%;padding:9px 12px;border:1.5px solid var(--b);border-radius:8px;font-size:12px;font-family:inherit;outline:none;transition:.2s}
+.cms-field input:focus,.cms-field textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(59,130,246,.06)}
+.cms-field textarea{min-height:56px;resize:vertical}
+.cms-field input[type=color]{width:56px;height:36px;padding:2px;cursor:pointer}
+.cms-field .cr{display:flex;align-items:center;gap:10px}
+.cms-field .cr span{font-size:11px;color:var(--tl);font-family:monospace}
+.cms-save{width:100%;padding:13px;background:linear-gradient(135deg,var(--p),var(--a));color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px;transition:.2s}
+.cms-save:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(30,58,138,.25)}
+.cms-save:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.cms-preview{background:var(--c);border-radius:12px;box-shadow:var(--s);overflow:hidden}
+.cms-preview iframe{width:100%;height:calc(100vh - 200px);border:none}
+.cms-preview .pb{padding:10px 16px;background:var(--pd);color:#fff;font-size:13px;font-weight:600}
+.toast-fix{position:fixed;bottom:24px;right:24px;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.toast-fix.s{opacity:1}.toast-fix.ok{background:#D1FAE5;color:#065F46}.toast-fix.er{background:#FEE2E2;color:#991B1B}
+</style>
+</head>
+<body>
+
+<div class="toast-fix" id="t2"></div>
+<div class="topbar"><h1>📊 后台管理</h1><button id="loBtn" style="display:none" onclick="lo()">退出</button></div>
+<div class="container">
+<div class="login-box" id="lb"><h2>🔐 管理员登录</h2><input type="password" id="pw" placeholder="管理密码" autofocus><button onclick="li()">登 录</button><p class="err" id="le">密码错误</p></div>
+
+<div id="main" style="display:none">
+<div class="tabs"><button class="tab-btn active" onclick="st('r')">📋 报名记录</button><button class="tab-btn" onclick="st('c')">🎨 内容管理</button></div>
+
+<!-- 报名记录 -->
+<div class="panel show" id="pr">
+<div class="info-bar"><span id="rc">共 0 条</span><button class="btn-sm" onclick="ld()">🔄 刷新</button></div>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>时间</th><th>姓名</th><th>电话</th><th>邮箱</th><th>公司</th><th>国家</th><th>类目</th><th>市场</th><th>经验</th><th>GMV</th><th>入驻</th><th>留言</th></tr></thead><tbody id="tb"></tbody></table><div class="empty" id="em"><p>暂无记录</p></div></div>
+</div>
+
+<!-- 内容管理 -->
+<div class="panel" id="pc">
+<div class="cms-layout">
+<div class="cms-form" id="cf">
+  <div class="acc open"><div class="acc-h" onclick="ta(this)">🎨 配色 <span class="arr">▼</span></div><div class="acc-b" id="f-co"></div></div>
+  <div class="acc"><div class="acc-h" onclick="ta(this)">🖼 背景图 <span class="arr">▼</span></div><div class="acc-b" id="f-im"></div></div>
+  <div class="acc"><div class="acc-h" onclick="ta(this)">🧭 导航 <span class="arr">▼</span></div><div class="acc-b" id="f-na"></div></div>
+  <div class="acc"><div class="acc-h" onclick="ta(this)">⭐ Hero <span class="arr">▼</span></div><div class="acc-b" id="f-he"></div></div>
+  <div class="acc"><div class="acc-h" onclick="ta(this)">💎 信任卡片 <span class="arr">▼</span></div><div class="acc-b" id="f-tr"></div></div>
+  <div class="acc"><div class="acc-h" onclick="ta(this)">📊 数据 <span class="arr">▼</span></div><div class="acc-b" id="f-ca"></div></div>
+  <div class="acc"><div class="acc-h" onclick="ta(this)">🚀 核心价值 <span class="arr">▼</span></div><div class="acc-b" id="f-be"></div></div>
+  <div class="acc"><div class="acc-h" onclick="ta(this)">📝 表单 <span class="arr">▼</span></div><div class="acc-b" id="f-fo"></div></div>
+  <div class="acc"><div class="acc-h" onclick="ta(this)">📄 页脚 <span class="arr">▼</span></div><div class="acc-b" id="f-ft"></div></div>
+  <button class="cms-save" onclick="sv()">💾 保存所有修改</button>
+</div>
+<div class="cms-preview"><div class="pb">👁 实时预览</div><iframe id="pv" src="/"></iframe></div>
+</div></div>
+</div>
+</div>
+
+<script>
+let tk='',cfg={};
+
+// ===== 登录 =====
+async function li(){const p=document.getElementById('pw').value;if(!p)return;try{const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})}),d=await r.json();if(d.success){tk=d.token;localStorage.setItem('atk',tk);document.getElementById('lb').style.display='none';document.getElementById('loBtn').style.display='block';document.getElementById('main').style.display='block';ld();lc()}else document.getElementById('le').style.display='block'}catch{document.getElementById('le').textContent='网络错误';document.getElementById('le').style.display='block'}}
+function lo(){tk='';localStorage.removeItem('atk');location.reload()}
+function st(n){document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===(n==='r'?0:1)));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));document.getElementById('p'+n).classList.add('show')}
+function ta(h){h.parentElement.classList.toggle('open')}
+
+// ===== 报名记录 =====
+async function ld(){if(!tk)return;try{const r=await fetch('/api/admin/records',{headers:{'Authorization':'Bearer '+tk}});if(r.status===401)return lo();const d=await r.json(),tb=document.getElementById('tb'),em=document.getElementById('em');if(!d.records.length){tb.innerHTML='';em.style.display='block'}else{em.style.display='none';tb.innerHTML=d.records.map(r=>`<tr><td>${r.id}</td><td>${r.submit_time||''}</td><td>${r.name}</td><td>${r.phone}</td><td>${r.email}</td><td>${r.company}</td><td>${r.country}</td><td>${r.categories||'—'}</td><td>${r.target_markets||'—'}</td><td><span class="badge ${r.has_experience==='yes'?'y':'n'}">${r.has_experience==='yes'?'有':'无'}</span></td><td>${r.monthly_gmv||'—'}</td><td>${r.entry_time||'—'}</td><td>${r.message||'—'}</td></tr>`).join('')}document.getElementById('rc').textContent='共 '+d.records.length+' 条'}catch{}}
+
+// ===== CMS =====
+async function lc(){try{const r=await fetch('/api/site-config'),d=await r.json();if(d.success)cfg=d.config;rc()}catch{}}
+function gv(o,p){const ps=p.split('.');let v=o;for(const k of ps){if(v===null||v===undefined)return'';v=v[k]}return v===null||v===undefined?'':v}
+function sv2(o,p,val){const ps=p.split('.');let v=o;for(let i=0;i<ps.length-1;i++){if(!(ps[i]in v))v[ps[i]]={};v=v[ps[i]]}v[ps[ps.length-1]]=val}
+function fl(l,k,t,p){const lo=t==='textarea';return`<div class="cms-field"><label>${l}</label>${lo?`<textarea data-k="${k}" placeholder="${p||''}"></textarea>`:t==='color'?`<div class="cr"><input type="color" data-k="${k}"><span data-kv="${k}"></span></div>`:`<input type="${t||'text'}" data-k="${k}" placeholder="${p||''}">`}</div>`}
+function pf(id){const c=document.getElementById(id);if(!c)return;c.querySelectorAll('[data-k]').forEach(el=>{if(el.type==='color')return;el.value=(typeof gv(cfg,el.dataset.k)==='object')?JSON.stringify(gv(cfg,el.dataset.k)):gv(cfg,el.dataset.k)||''});c.querySelectorAll('input[type=color]').forEach(el=>{el.value=gv(cfg,el.dataset.k)||'#000000'});c.querySelectorAll('[data-kv]').forEach(el=>{const inp=c.querySelector(`[data-k="${el.dataset.kv}"]`);if(inp){el.textContent=inp.value;inp.addEventListener('input',()=>el.textContent=inp.value)}})}
+
+function rc(){
+  if(!cfg.colors)return;
+  // 配色
+  document.getElementById('f-co').innerHTML=[['主色调','colors.primaryDark'],['中蓝','colors.primary'],['亮蓝','colors.accent'],['辅助蓝','colors.accentLight'],['背景色','colors.bg']].map(([l,k])=>fl(l,k,'color')).join('');pf('f-co');
+  // 背景图
+  document.getElementById('f-im').innerHTML=['heroBg','casesBg','pageBg'].map(k=>{const lb={heroBg:'Hero区',casesBg:'案例区',pageBg:'全局'};const v=gv(cfg,'images.'+k)||'';return`<div class="cms-field"><label>${lb[k]}背景</label><div style="display:flex;align-items:center;gap:8px"><input type="text" data-k="images.${k}" value="${v}" placeholder="上传后自动填入" style="flex:1"><input type="file" accept="image/png" onchange="up(this,'images.${k}')" style="display:none" id="fi-${k}"><button type="button" onclick="document.getElementById('fi-${k}').click()" style="padding:8px 14px;background:var(--a);color:#fff;border:none;border-radius:8px;font-size:11px;cursor:pointer;white-space:nowrap">📤 上传</button>${v?`<img src="${v}" style="width:32px;height:32px;border-radius:6px;object-fit:cover">`:''}</div></div>`}).join('');
+  // 导航
+  document.getElementById('f-na').innerHTML=fl('Logo HTML','nav.logo','textarea')+cfg.nav.links.map((_,i)=>fl(`链接${i+1} 文字`,`nav.links.${i}.text`,'text')+fl(`链接${i+1} 地址`,`nav.links.${i}.href`,'text')).join('');pf('f-na');
+  // Hero
+  document.getElementById('f-he').innerHTML=fl('标题(支持&lt;span&gt;)','hero.title','textarea')+fl('副标题','hero.subtitle','textarea')+cfg.brands.map((_,i)=>fl(`品牌${i+1} 图标`,`brands.${i}.icon`,'text')+fl(`品牌${i+1} 名称`,`brands.${i}.name`,'text')).join('');pf('f-he');
+  // 信任卡片
+  let th=fl('标题','trust.title','text')+fl('描述','trust.desc','text');cfg.trust.cards.forEach((_,i)=>th+=`<hr style="border-color:var(--b);margin:10px 0;opacity:.5">`+fl(`卡片${i+1} 图标`,`trust.cards.${i}.icon`,'text')+fl(`卡片${i+1} 标题`,`trust.cards.${i}.title`,'text')+fl(`卡片${i+1} 描述`,`trust.cards.${i}.desc`,'textarea'));document.getElementById('f-tr').innerHTML=th;pf('f-tr');
+  // 数据
+  let ch=fl('标题','cases.title','text')+fl('描述','cases.desc','text');cfg.cases.stats.forEach((_,i)=>ch+=fl(`数据${i+1} 数字`,`cases.stats.${i}.number`,'text')+fl(`数据${i+1} 标签`,`cases.stats.${i}.label`,'text'));document.getElementById('f-ca').innerHTML=ch;pf('f-ca');
+  // 核心价值
+  let bh=fl('标题','benefits.title','text')+fl('描述','benefits.desc','text');cfg.benefits.items.forEach((_,i)=>bh+=`<hr style="border-color:var(--b);margin:10px 0;opacity:.5">`+fl(`价值${i+1} 图标`,`benefits.items.${i}.icon`,'text')+fl(`价值${i+1} 标题`,`benefits.items.${i}.title`,'text')+fl(`价值${i+1} 描述`,`benefits.items.${i}.desc`,'textarea'));document.getElementById('f-be').innerHTML=bh;pf('f-be');
+  // 表单
+  document.getElementById('f-fo').innerHTML=fl('标题','form.title','text')+fl('描述','form.desc','textarea')+fl('按钮文字','form.button','text');pf('f-fo');
+  // 页脚
+  document.getElementById('f-ft').innerHTML=fl('版权文字','footer.text','text')+cfg.footer.links.map((_,i)=>fl(`链接${i+1} 文字`,`footer.links.${i}.text`,'text')+fl(`链接${i+1} 地址`,`footer.links.${i}.href`,'text')).join('');pf('f-ft');
+}
+
+// 图片上传
+async function up(input,key){
+  const f=input.files[0];if(!f)return;t2('⏳ 上传中...','ok');
+  const fd=new FormData();fd.append('image',f);
+  try{const r=await fetch('/api/admin/upload-image',{method:'POST',headers:{'Authorization':'Bearer '+tk},body:fd}),d=await r.json();
+    if(d.success){document.querySelector(`[data-k="${key}"]`).value=d.url;sv2(cfg,key,d.url);const p=input.parentElement,q=p.querySelector('img');if(q)q.remove();const m=document.createElement('img');m.src=d.url;m.style.cssText='width:32px;height:32px;border-radius:6px;object-fit:cover';p.appendChild(m);t2('✅ 上传成功！记得保存','ok')}else t2(d.message,'er')}catch{t2('网络错误','er')}
+}
+
+async function sv(){
+  const nc=JSON.parse(JSON.stringify(cfg));
+  document.querySelectorAll('#cf [data-k]').forEach(el=>{if(el.type==='color')return;let v=el.value;try{v=JSON.parse(v)}catch{}sv2(nc,el.dataset.k,v)});
+  document.querySelectorAll('#cf input[type=color]').forEach(el=>sv2(nc,el.dataset.k,el.value));
+  const btn=document.querySelector('.cms-save');btn.disabled=true;btn.textContent='⏳ 保存中...';
+  try{const r=await fetch('/api/admin/site-config',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify(nc)}),d=await r.json();if(r.status===401)return lo();if(d.success){cfg=nc;t2('✅ 已保存','ok');document.getElementById('pv').src=document.getElementById('pv').src}else t2(d.message,'er')}catch{t2('网络错误','er')}
+  btn.disabled=false;btn.textContent='💾 保存所有修改';
+}
+
+function t2(m,ty){const t=document.getElementById('t2');t.textContent=m;t.className='toast-fix '+ty+' s';setTimeout(()=>t.classList.remove('s'),3000)}
+
+// 回车登录
+document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')li()});
+
+// 恢复会话
+(function(){const s=localStorage.getItem('atk');if(s){tk=s;document.getElementById('lb').style.display='none';document.getElementById('loBtn').style.display='block';document.getElementById('main').style.display='block';ld();lc()}})();
+</script>
+</body>
+</html>
